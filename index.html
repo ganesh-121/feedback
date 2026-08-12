@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CampusFix AI - Turn campus complaints into campus improvements. AI-powered complaint management for modern universities." />
+  <title>CampusFix AI - Campus Complaint Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary:#0B1220; --bg-secondary:#111827; --bg-card:#151F32; --bg-elevated:#1B263B;
+      --brand:#6366F1; --brand-dark:#4F46E5; --violet:#8B5CF6; --violet-dark:#7C3AED; --cyan:#06B6D4;
+      --text-primary:#F8FAFC; --text-secondary:#CBD5E1; --text-muted:#94A3B8; --border:#263449;
+      --success:#22C55E; --warning:#F59E0B; --danger:#EF4444; --critical:#DC2626;
+      --grad-primary:linear-gradient(135deg,#4F46E5,#7C3AED);
+      --grad-ai:linear-gradient(135deg,#7C3AED,#06B6D4);
+      --grad-hero:linear-gradient(160deg,#0B1220 0%,#171447 100%);
+      --radius-card:16px; --radius-btn:10px; --radius-input:10px; --radius-modal:20px; --radius-badge:6px;
+      --shadow-card:0 4px 24px rgba(0,0,0,.35); --shadow-elevated:0 8px 40px rgba(0,0,0,.5);
+      --shadow-glow:0 0 32px rgba(99,102,241,.25);
+      --font:'Inter',system-ui,sans-serif; --transition:.2s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="light"] {
+      --bg-primary:#F8FAFC; --bg-secondary:#F1F5F9; --bg-card:#FFFFFF; --bg-elevated:#FFFFFF;
+      --text-primary:#0F172A; --text-secondary:#334155; --text-muted:#64748B; --border:#E2E8F0;
+      --shadow-card:0 4px 24px rgba(0,0,0,.08); --shadow-elevated:0 8px 40px rgba(0,0,0,.12);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:var(--font);background:var(--bg-primary);color:var(--text-primary);line-height:1.6;overflow-x:hidden;min-height:100vh}
+    a{text-decoration:none;color:inherit}
+    button{cursor:pointer;border:none;background:none;font-family:var(--font)}
+    ::-webkit-scrollbar{width:6px}
+    ::-webkit-scrollbar-track{background:var(--bg-secondary)}
+    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+    ::-webkit-scrollbar-thumb:hover{background:var(--brand)}
+
+    .bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    .bg-canvas::before{content:'';position:absolute;inset:0;background:var(--grad-hero)}
+    .bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(99,102,241,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,.04) 1px,transparent 1px);background-size:48px 48px}
+    .bg-blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.18}
+    .bg-blob-1{width:600px;height:600px;background:#4F46E5;top:-200px;left:-100px;animation:blobFloat 12s ease-in-out infinite alternate}
+    .bg-blob-2{width:500px;height:500px;background:#7C3AED;top:40%;right:-100px;animation:blobFloat 15s ease-in-out infinite alternate-reverse}
+    .bg-blob-3{width:350px;height:350px;background:#06B6D4;bottom:-100px;left:30%;animation:blobFloat 10s ease-in-out infinite alternate}
+    @keyframes blobFloat{0%{transform:translate(0,0) scale(1)}100%{transform:translate(40px,30px) scale(1.1)}}
+
+    #app{position:relative;z-index:1}
+
+    /* NAV */
+    .topnav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:68px;background:rgba(11,18,32,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(38,52,73,.6)}
+    .logo{display:flex;align-items:center;gap:10px}
+    .logo-icon{width:36px;height:36px;background:var(--grad-primary);border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-glow);flex-shrink:0}
+    .logo-icon svg{width:20px;height:20px;color:white}
+    .logo-text{font-size:18px;font-weight:700;background:var(--grad-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-.3px}
+    .logo-text span{background:var(--grad-ai);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .nav-links{display:flex;align-items:center;gap:4px;list-style:none}
+    .nav-links a{padding:8px 16px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text-secondary);transition:var(--transition)}
+    .nav-links a:hover{color:var(--text-primary);background:rgba(255,255,255,.06)}
+    .nav-actions{display:flex;align-items:center;gap:12px}
+
+    /* BUTTONS */
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:var(--radius-btn);font-size:14px;font-weight:600;transition:all var(--transition);cursor:pointer;white-space:nowrap}
+    .btn-primary{background:var(--grad-primary);color:white;box-shadow:0 4px 16px rgba(99,102,241,.4)}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(99,102,241,.5)}
+    .btn-primary:active{transform:translateY(0)}
+    .btn-secondary{background:rgba(255,255,255,.06);color:var(--text-primary);border:1px solid var(--border)}
+    .btn-secondary:hover{background:rgba(255,255,255,.1);border-color:rgba(99,102,241,.5)}
+    .btn-ghost{background:transparent;color:var(--text-secondary);border:1px solid transparent}
+    .btn-ghost:hover{color:var(--text-primary);border-color:var(--border)}
+    .btn-lg{padding:14px 28px;font-size:16px;border-radius:12px}
+    .btn-sm{padding:6px 14px;font-size:12px;border-radius:8px}
+
+    /* HERO */
+    .hero{min-height:calc(100vh - 68px);display:flex;align-items:center;padding:80px 40px 60px;max-width:1280px;margin:0 auto;gap:60px}
+    .hero-content{flex:1;max-width:580px}
+    .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:100px;background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.3);font-size:12px;font-weight:600;color:#818CF8;margin-bottom:28px;animation:fadeSlideUp .6s ease both}
+    .hero-badge-dot{width:6px;height:6px;border-radius:50%;background:#818CF8;animation:pulse 2s ease-in-out infinite}
+    .hero-title{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1.15;letter-spacing:-.5px;margin-bottom:20px;animation:fadeSlideUp .6s .1s ease both}
+    .hero-title .gt{background:var(--grad-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .hero-title .gta{background:var(--grad-ai);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .hero-subtitle{font-size:17px;line-height:1.7;color:var(--text-secondary);margin-bottom:36px;animation:fadeSlideUp .6s .2s ease both}
+    .hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;animation:fadeSlideUp .6s .3s ease both}
+    .hero-stats{display:flex;gap:32px;margin-top:52px;padding-top:32px;border-top:1px solid var(--border);animation:fadeSlideUp .6s .4s ease both}
+    .stat-num{font-size:26px;font-weight:800;background:var(--grad-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .stat-label{font-size:12px;color:var(--text-muted);margin-top:2px}
+
+    /* HERO VISUAL */
+    .hero-visual{flex:1;max-width:560px;position:relative;animation:fadeSlideUp .7s .2s ease both}
+    .dash-preview{background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:var(--shadow-elevated);position:relative;overflow:hidden}
+    .dash-preview::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(99,102,241,.6),transparent)}
+    .prev-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .prev-dots{display:flex;gap:5px}
+    .prev-dot{width:8px;height:8px;border-radius:50%}
+    .prev-dot:nth-child(1){background:#EF4444}
+    .prev-dot:nth-child(2){background:#F59E0B}
+    .prev-dot:nth-child(3){background:#22C55E}
+    .prev-ttl{font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:.5px;text-transform:uppercase}
+    .prev-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+    .prev-stat{background:var(--bg-elevated);border:1px solid var(--border);border-radius:12px;padding:12px}
+    .ps-label{font-size:10px;color:var(--text-muted);margin-bottom:6px;font-weight:500}
+    .ps-val{font-size:22px;font-weight:700}
+    .ps-trend{font-size:10px;color:var(--success);margin-top:3px}
+    .c-brand{color:var(--brand)} .c-violet{color:var(--violet)} .c-cyan{color:var(--cyan)} .c-danger{color:var(--danger)} .c-success{color:var(--success)}
+    .prev-ai{background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(6,182,212,.1));border:1px solid rgba(124,58,237,.3);border-radius:12px;padding:12px;margin-bottom:12px}
+    .prev-ai-badge{display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:700;letter-spacing:.5px;background:var(--grad-ai);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-transform:uppercase;margin-bottom:6px}
+    .prev-ai-txt{font-size:11px;color:var(--text-secondary);line-height:1.5}
+    .prev-rows{display:flex;flex-direction:column;gap:8px}
+    .prev-row{display:flex;align-items:center;justify-content:space-between;background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+    .prev-info{display:flex;flex-direction:column;gap:2px}
+    .prev-id{font-size:9px;color:var(--text-muted);font-weight:600}
+    .prev-name{font-size:11px;font-weight:600}
+
+    /* BADGES */
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:var(--radius-badge);font-size:10px;font-weight:700;letter-spacing:.3px}
+    .badge-critical{background:rgba(220,38,38,.15);color:#F87171;border:1px solid rgba(220,38,38,.3);box-shadow:0 0 8px rgba(220,38,38,.2)}
+    .badge-high{background:rgba(245,158,11,.12);color:#FCD34D;border:1px solid rgba(245,158,11,.25)}
+    .badge-medium{background:rgba(99,102,241,.12);color:#818CF8;border:1px solid rgba(99,102,241,.25)}
+    .badge-low{background:rgba(34,197,94,.12);color:#4ADE80;border:1px solid rgba(34,197,94,.25)}
+
+    /* FLOAT CARDS */
+    .float-card{position:absolute;background:var(--bg-elevated);border:1px solid var(--border);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow-elevated);font-size:12px;animation:floatY 4s ease-in-out infinite alternate;backdrop-filter:blur(8px)}
+    .float-card-1{top:-20px;right:-20px;animation-delay:0s}
+    .float-card-2{bottom:30px;left:-32px;animation-delay:1.5s}
+    @keyframes floatY{0%{transform:translateY(0px)}100%{transform:translateY(-12px)}}
+    .fc-lbl{font-size:10px;color:var(--text-muted);font-weight:500}
+    .fc-val{font-size:18px;font-weight:700;color:var(--success)}
+    .fc-sub{font-size:10px;color:var(--text-muted)}
+
+    /* SECTION */
+    .section{padding:100px 40px;max-width:1280px;margin:0 auto}
+    .section-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--brand);margin-bottom:16px}
+    .section-title{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.3px;line-height:1.2;margin-bottom:16px}
+    .section-sub{font-size:16px;color:var(--text-secondary);max-width:560px;line-height:1.7;margin-bottom:60px}
+
+    /* FEATURES */
+    .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+    .feat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-card);padding:28px;transition:all var(--transition);position:relative;overflow:hidden}
+    .feat-card:hover{border-color:rgba(99,102,241,.4);box-shadow:var(--shadow-glow);transform:translateY(-3px)}
+    .feat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+    .feat-icon svg{width:22px;height:22px}
+    .fi-brand{background:rgba(99,102,241,.15);color:var(--brand)}
+    .fi-violet{background:rgba(139,92,246,.15);color:var(--violet)}
+    .fi-cyan{background:rgba(6,182,212,.15);color:var(--cyan)}
+    .fi-success{background:rgba(34,197,94,.15);color:var(--success)}
+    .fi-warn{background:rgba(245,158,11,.15);color:var(--warning)}
+    .fi-danger{background:rgba(239,68,68,.15);color:var(--danger)}
+    .feat-title{font-size:16px;font-weight:600;margin-bottom:10px}
+    .feat-desc{font-size:14px;line-height:1.65;color:var(--text-secondary)}
+
+    /* HOW IT WORKS */
+    .how-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));position:relative}
+    .how-steps::before{content:'';position:absolute;top:38px;left:15%;right:15%;height:2px;background:linear-gradient(90deg,var(--brand),var(--violet),var(--cyan));opacity:.3}
+    .how-step{display:flex;flex-direction:column;align-items:center;text-align:center;padding:20px}
+    .step-num{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;margin-bottom:20px;position:relative;z-index:1}
+    .sn1{background:rgba(99,102,241,.15);color:var(--brand);border:2px solid rgba(99,102,241,.4)}
+    .sn2{background:rgba(139,92,246,.15);color:var(--violet);border:2px solid rgba(139,92,246,.4)}
+    .sn3{background:rgba(6,182,212,.15);color:var(--cyan);border:2px solid rgba(6,182,212,.4)}
+    .sn4{background:rgba(34,197,94,.15);color:var(--success);border:2px solid rgba(34,197,94,.4)}
+    .sn5{background:rgba(245,158,11,.15);color:var(--warning);border:2px solid rgba(245,158,11,.4)}
+    .step-title{font-size:15px;font-weight:600;margin-bottom:8px}
+    .step-desc{font-size:13px;color:var(--text-muted);line-height:1.6}
+
+    /* ROLES */
+    .roles-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+    .role-card{background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:32px;transition:all var(--transition)}
+    .role-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-elevated)}
+    .role-s{border-top:3px solid var(--brand)}
+    .role-e{border-top:3px solid var(--violet)}
+    .role-a{border-top:3px solid var(--cyan)}
+    .role-avatar{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+    .role-avatar svg{width:26px;height:26px}
+    .ra-brand{background:rgba(99,102,241,.15);color:var(--brand)}
+    .ra-violet{background:rgba(139,92,246,.15);color:var(--violet)}
+    .ra-cyan{background:rgba(6,182,212,.15);color:var(--cyan)}
+    .role-eyebrow{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px}
+    .role-title{font-size:20px;font-weight:700;margin-bottom:12px}
+    .role-desc{font-size:14px;color:var(--text-secondary);line-height:1.65;margin-bottom:20px}
+    .role-feats{list-style:none;display:flex;flex-direction:column;gap:8px}
+    .role-feats li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary)}
+    .role-feats li::before{content:'check';font-family:'Material Symbols Outlined',sans-serif;font-size:12px;width:18px;height:18px;border-radius:50%;background:rgba(34,197,94,.15);color:var(--success);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-style:normal}
+
+    /* AI SHOWCASE */
+    .ai-showcase{background:var(--bg-card);border:1px solid var(--border);border-radius:24px;padding:48px;position:relative;overflow:hidden}
+    .ai-showcase::before{content:'';position:absolute;top:-80px;right:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(124,58,237,.12),transparent 70%)}
+    .ai-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:36px}
+    .ai-card{background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(6,182,212,.06));border:1px solid rgba(124,58,237,.25);border-radius:16px;padding:20px;transition:all var(--transition)}
+    .ai-card:hover{border-color:rgba(124,58,237,.5);box-shadow:0 0 24px rgba(124,58,237,.15)}
+    .ai-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:100px;background:var(--grad-ai);font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:white;margin-bottom:12px}
+    .ai-title{font-size:14px;font-weight:600;margin-bottom:8px}
+    .ai-body{font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px}
+    .ai-action{font-size:12px;color:var(--cyan);font-weight:600}
+
+    /* CTA */
+    .cta-wrap{padding:0 40px 100px;max-width:1280px;margin:0 auto}
+    .cta-box{background:linear-gradient(135deg,rgba(79,70,229,.2),rgba(124,58,237,.15));border:1px solid rgba(99,102,241,.3);border-radius:28px;padding:72px 60px;text-align:center;position:relative;overflow:hidden}
+    .cta-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--grad-primary)}
+    .cta-title{font-size:clamp(28px,4vw,40px);font-weight:700;margin-bottom:16px}
+    .cta-sub{font-size:17px;color:var(--text-secondary);margin-bottom:36px}
+    .cta-actions{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+
+    /* FOOTER */
+    .site-footer{border-top:1px solid var(--border);padding:40px;max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+    .footer-copy{font-size:13px;color:var(--text-muted)}
+    .footer-links{display:flex;gap:24px;list-style:none}
+    .footer-links a{font-size:13px;color:var(--text-muted);transition:color var(--transition)}
+    .footer-links a:hover{color:var(--text-primary)}
+
+    /* AI FAB */
+    .ai-fab{position:fixed;bottom:28px;right:28px;z-index:200;display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--grad-ai);color:white;border-radius:100px;font-size:14px;font-weight:600;box-shadow:0 8px 32px rgba(124,58,237,.4);cursor:pointer;transition:all var(--transition);border:none;font-family:var(--font)}
+    .ai-fab:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 12px 40px rgba(124,58,237,.5)}
+    .ai-pulse{width:8px;height:8px;border-radius:50%;background:white;animation:pulse 2s infinite}
+    .ai-panel{position:fixed;bottom:88px;right:28px;z-index:200;width:340px;background:var(--bg-elevated);border:1px solid rgba(124,58,237,.3);border-radius:var(--radius-modal);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 40px rgba(124,58,237,.15);overflow:hidden;display:none;flex-direction:column;animation:slideUpFade .3s ease}
+    .ai-panel.open{display:flex}
+    .ai-panel-hdr{padding:16px 20px;background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(6,182,212,.1));border-bottom:1px solid rgba(124,58,237,.2);display:flex;align-items:center;justify-content:space-between}
+    .ai-panel-title{font-size:15px;font-weight:700}
+    .ai-panel-sub{font-size:11px;color:var(--text-muted);margin-top:1px}
+    .ai-close{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--transition);color:var(--text-muted);font-size:14px;border:none;font-family:var(--font)}
+    .ai-close:hover{background:rgba(255,255,255,.14);color:var(--text-primary)}
+    .ai-body{padding:20px;flex:1;max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+    .ai-msg{display:flex;gap:10px;animation:fadeSlideUp .25s ease}
+    .ai-avatar{width:28px;height:28px;border-radius:8px;background:var(--grad-ai);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px}
+    .ai-bubble{background:var(--bg-card);border:1px solid var(--border);border-radius:0 12px 12px 12px;padding:10px 14px;font-size:13px;color:var(--text-secondary);line-height:1.55}
+    .user-msg{flex-direction:row-reverse}
+    .user-msg .ai-bubble{background:rgba(99,102,241,.15);border-color:rgba(99,102,241,.3);border-radius:12px 0 12px 12px;color:var(--text-primary)}
+    .ai-chips{display:flex;flex-direction:column;gap:6px}
+    .ai-chip{padding:8px 14px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border);font-size:12px;color:var(--text-secondary);cursor:pointer;transition:var(--transition);text-align:left;font-family:var(--font)}
+    .ai-chip:hover{border-color:rgba(99,102,241,.4);color:var(--text-primary);background:rgba(99,102,241,.08)}
+    .ai-footer{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px}
+    .ai-input{flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--text-primary);font-family:var(--font);outline:none;transition:var(--transition)}
+    .ai-input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(99,102,241,.15)}
+    .ai-input::placeholder{color:var(--text-muted)}
+    .ai-send{width:38px;height:38px;border-radius:10px;background:var(--grad-primary);color:white;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--transition);flex-shrink:0;border:none}
+    .ai-send:hover{transform:scale(1.05);box-shadow:0 4px 12px rgba(99,102,241,.4)}
+    .typing-dots{display:flex;gap:4px;align-items:center;padding:4px 2px}
+    .typing-dot{width:6px;height:6px;border-radius:50%;background:var(--text-muted);animation:typingBounce .8s ease-in-out infinite}
+    .typing-dot:nth-child(2){animation-delay:.15s}
+    .typing-dot:nth-child(3){animation-delay:.3s}
+    @keyframes typingBounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+
+    /* THEME BTN */
+    .theme-btn{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--transition);color:var(--text-secondary)}
+    .theme-btn:hover{background:rgba(255,255,255,.1);color:var(--text-primary)}
+
+    /* KEYFRAMES */
+    @keyframes fadeSlideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes slideUpFade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+    .reveal{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+    .grdiv{height:1px;background:linear-gradient(90deg,transparent,rgba(99,102,241,.3),rgba(139,92,246,.3),transparent);max-width:1280px;margin:0 auto}
+
+    /* TOAST */
+    .toast-wrap{position:fixed;top:80px;right:24px;z-index:300;display:flex;flex-direction:column;gap:10px}
+    .toast{background:var(--bg-elevated);border:1px solid var(--border);border-radius:14px;padding:14px 18px;display:flex;align-items:flex-start;gap:12px;box-shadow:var(--shadow-elevated);width:300px;animation:slideUpFade .3s ease;transition:opacity .4s}
+    .toast-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+    .ti-success{background:rgba(34,197,94,.15);color:var(--success);border:1px solid rgba(34,197,94,.3)}
+    .toast-t{font-size:13px;font-weight:600}
+    .toast-m{font-size:12px;color:var(--text-muted);margin-top:2px}
+
+    /* RESPONSIVE */
+    @media(max-width:900px){
+      .hero{flex-direction:column;padding:48px 24px 40px;gap:40px}
+      .hero-visual{max-width:100%}
+      .float-card-1,.float-card-2{display:none}
+      .topnav{padding:0 20px}
+      .nav-links{display:none}
+      .section{padding:60px 24px}
+      .cta-wrap{padding:0 24px 60px}
+      .cta-box{padding:48px 28px}
+      .how-steps::before{display:none}
+      .site-footer{flex-direction:column;align-items:flex-start;padding:32px 24px}
+      .ai-panel{right:16px;bottom:80px;width:calc(100vw - 32px);max-width:360px}
+      .ai-fab{right:16px;bottom:16px}
+    }
+    @media(max-width:500px){.prev-stats{grid-template-columns:repeat(2,1fr)}.hero-stats{gap:20px}}
+
+    /* LIGHT */
+    [data-theme="light"] .topnav{background:rgba(248,250,252,.9);border-bottom-color:#E2E8F0}
+    [data-theme="light"] .bg-canvas::before{background:linear-gradient(160deg,#F0F4FF 0%,#EEF2FF 100%)}
+    [data-theme="light"] .bg-grid{background-image:linear-gradient(rgba(99,102,241,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,.05) 1px,transparent 1px)}
+    [data-theme="light"] .bg-blob{opacity:.06}
+    [data-theme="light"] .dash-preview,[data-theme="light"] .feat-card,[data-theme="light"] .role-card,[data-theme="light"] .ai-showcase{background:#FFFFFF}
+    [data-theme="light"] .prev-stat,[data-theme="light"] .prev-row,[data-theme="light"] .prev-ai{background:#F8FAFC}
+    [data-theme="light"] .ai-panel,[data-theme="light"] .toast{background:#FFFFFF}
+    [data-theme="light"] .ai-bubble{background:#F1F5F9}
+    [data-theme="light"] .ai-chip,[data-theme="light"] .ai-input{background:#F8FAFC}
+  </style>
+</head>
+<body>
+
+<div class="bg-canvas" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <div class="bg-blob bg-blob-1"></div>
+  <div class="bg-blob bg-blob-2"></div>
+  <div class="bg-blob bg-blob-3"></div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<div id="app">
+
+  <!-- TOPNAV -->
+  <nav class="topnav" role="navigation" aria-label="Main navigation">
+    <a href="index.html" class="logo" aria-label="CampusFix AI Home">
+      <div class="logo-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+          <circle cx="12" cy="9" r="1.5" fill="currentColor"/>
+        </svg>
+      </div>
+      <span class="logo-text">Campus<span>Fix AI</span></span>
+    </a>
+    <ul class="nav-links" role="list">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#roles">Roles</a></li>
+      <li><a href="#ai-insights">AI Insights</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="theme-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle dark/light mode">
+        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
+      <a href="login.html" class="btn btn-ghost btn-sm">Log In</a>
+      <a href="login.html" class="btn btn-primary btn-sm">Get Started</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-h">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="hero-badge-dot" aria-hidden="true"></span>
+          Powered by AI &middot; Built for Universities
+        </div>
+        <h1 class="hero-title" id="hero-h">
+          Turn Campus Complaints Into<br>
+          <span class="gt">Campus</span> <span class="gta">Improvements.</span>
+        </h1>
+        <p class="hero-subtitle">AI-powered complaint management that understands issues, connects students with the right employees, tracks resolution, collects feedback, and helps institutions prevent recurring problems.</p>
+        <div class="hero-actions">
+          <a href="report.html" class="btn btn-primary btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Report an Issue
+          </a>
+          <a href="dashboard.html" class="btn btn-secondary btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            Explore Dashboard
+          </a>
+        </div>
+        <div class="hero-stats" aria-label="Platform statistics">
+          <div class="hero-stat">
+            <div class="stat-num" data-target="12400" data-suffix="+">12,400+</div>
+            <div class="stat-label">Issues Resolved</div>
+          </div>
+          <div class="hero-stat">
+            <div class="stat-num" data-target="94" data-suffix="%">94%</div>
+            <div class="stat-label">Satisfaction Rate</div>
+          </div>
+          <div class="hero-stat">
+            <div class="stat-num" data-target="2.4" data-suffix="h">2.4h</div>
+            <div class="stat-label">Avg. Resolution</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual" role="img" aria-label="Dashboard preview mockup">
+        <div class="float-card float-card-1" aria-hidden="true">
+          <div class="fc-lbl">Resolution Rate</div>
+          <div class="fc-val">94.2%</div>
+          <div class="fc-sub">&#8593; 3.1% this month</div>
+        </div>
+        <div class="float-card float-card-2" aria-hidden="true">
+          <div class="fc-lbl">SLA Compliance</div>
+          <div class="fc-val" style="color:var(--cyan)">97.8%</div>
+          <div class="fc-sub">Within deadline</div>
+        </div>
+        <div class="dash-preview">
+          <div class="prev-hdr">
+            <div class="prev-dots" aria-hidden="true">
+              <div class="prev-dot"></div><div class="prev-dot"></div><div class="prev-dot"></div>
+            </div>
+            <div class="prev-ttl">Admin Command Center</div>
+            <div style="font-size:10px;color:var(--success);font-weight:600">&#9679; Live</div>
+          </div>
+          <div class="prev-stats" role="list" aria-label="Dashboard statistics">
+            <div class="prev-stat" role="listitem">
+              <div class="ps-label">Active</div>
+              <div class="ps-val c-brand">128</div>
+              <div class="ps-trend">&#8593; 12.4%</div>
+            </div>
+            <div class="prev-stat" role="listitem">
+              <div class="ps-label">Critical</div>
+              <div class="ps-val c-danger">7</div>
+              <div class="ps-trend" style="color:var(--danger)">&#8593; 2 new</div>
+            </div>
+            <div class="prev-stat" role="listitem">
+              <div class="ps-label">Resolved</div>
+              <div class="ps-val c-success">1,284</div>
+              <div class="ps-trend">&#8593; 8.2%</div>
+            </div>
+          </div>
+          <div class="prev-ai" role="note">
+            <div class="prev-ai-badge">&#10024; AI Insight</div>
+            <div class="prev-ai-txt">Wi-Fi complaints in <strong>CSE Block</strong> increased 38% this month. Recommended: Upgrade wireless infrastructure.</div>
+          </div>
+          <div class="prev-rows" role="list" aria-label="Recent complaints">
+            <div class="prev-row" role="listitem">
+              <div class="prev-info"><span class="prev-id">CMP-10284</span><span class="prev-name">Wi-Fi unavailable &mdash; CSE Block</span></div>
+              <span class="badge badge-critical">&#128308; Critical</span>
+            </div>
+            <div class="prev-row" role="listitem">
+              <div class="prev-info"><span class="prev-id">CMP-10281</span><span class="prev-name">AC not working &mdash; Library 2F</span></div>
+              <span class="badge badge-high">&#128992; High</span>
+            </div>
+            <div class="prev-row" role="listitem">
+              <div class="prev-info"><span class="prev-id">CMP-10279</span><span class="prev-name">Water leakage &mdash; Hostel B</span></div>
+              <span class="badge badge-medium">&#128309; Medium</span>
+            </div>
+            <div class="prev-row" role="listitem">
+              <div class="prev-info"><span class="prev-id">CMP-10276</span><span class="prev-name">Broken projector &mdash; Room 301</span></div>
+              <span class="badge badge-low">&#128994; Low</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grdiv" aria-hidden="true"></div>
+
+    <!-- FEATURES -->
+    <section class="section" id="features" aria-labelledby="feat-h">
+      <div class="section-eyebrow">&#9889; Platform Features</div>
+      <h2 class="section-title" id="feat-h">Everything a campus needs,<br>in one intelligent platform.</h2>
+      <p class="section-sub">From submission to resolution &mdash; CampusFix AI handles the entire complaint lifecycle with speed, transparency, and intelligence.</p>
+      <div class="features-grid">
+        <div class="feat-card reveal">
+          <div class="feat-icon fi-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 8v4l3 3"/><path d="M18.5 2.5l3 3-5 5-3-3 5-5z"/></svg></div>
+          <h3 class="feat-title">Smart Complaint Routing</h3>
+          <p class="feat-desc">AI automatically categorizes complaints and routes them to the most appropriate department and employee, reducing manual effort and delays.</p>
+        </div>
+        <div class="feat-card reveal">
+          <div class="feat-icon fi-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg></div>
+          <h3 class="feat-title">Real-Time SLA Tracking</h3>
+          <p class="feat-desc">Monitor resolution deadlines with live SLA countdowns. Automatic escalation ensures critical issues never fall through the cracks.</p>
+        </div>
+        <div class="feat-card reveal">
+          <div class="feat-icon fi-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+          <h3 class="feat-title">Campus Heatmap</h3>
+          <p class="feat-desc">Interactive visual map showing complaint hotspots across your campus. Instantly identify buildings and areas that need the most attention.</p>
+        </div>
+        <div class="feat-card reveal">
+          <div class="feat-icon fi-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+          <h3 class="feat-title">Feedback &amp; Ratings</h3>
+          <p class="feat-desc">Collect post-resolution feedback from students and employees. Star ratings, quality scores, and free-text comments drive continuous improvement.</p>
+        </div>
+        <div class="feat-card reveal">
+          <div class="feat-icon fi-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <h3 class="feat-title">AI Chatbot Assistant</h3>
+          <p class="feat-desc">An intelligent campus assistant helps students report issues, check complaint status, and get answers &mdash; naturally, in plain language, 24/7.</p>
+        </div>
+        <div class="feat-card reveal">
+          <div class="feat-icon fi-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <h3 class="feat-title">Advanced Analytics</h3>
+          <p class="feat-desc">Deep-dive reports on complaint trends, department performance, employee productivity, and satisfaction scores. Make data-driven decisions.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="grdiv" aria-hidden="true"></div>
+
+    <!-- HOW IT WORKS -->
+    <section class="section" id="how-it-works" aria-labelledby="how-h">
+      <div class="section-eyebrow">&#10148; Workflow</div>
+      <h2 class="section-title" id="how-h">From report to resolution<br>in 5 simple steps.</h2>
+      <p class="section-sub" style="margin-bottom:48px">Every complaint flows through a transparent, AI-assisted pipeline that keeps everyone informed.</p>
+      <div class="how-steps">
+        <div class="how-step reveal"><div class="step-num sn1">1</div><div class="step-title">Submit Complaint</div><p class="step-desc">Student fills a simple multi-step form with location, category, description and photo evidence.</p></div>
+        <div class="how-step reveal"><div class="step-num sn2">2</div><div class="step-title">AI Analysis</div><p class="step-desc">AI categorizes the issue, assigns priority, detects patterns, and routes to the right department.</p></div>
+        <div class="how-step reveal"><div class="step-num sn3">3</div><div class="step-title">Employee Assigned</div><p class="step-desc">A qualified technician or staff member is notified with full context and SLA deadline.</p></div>
+        <div class="how-step reveal"><div class="step-num sn4">4</div><div class="step-title">Issue Resolved</div><p class="step-desc">Employee marks the complaint resolved. Student receives an instant notification to verify.</p></div>
+        <div class="how-step reveal"><div class="step-num sn5">5</div><div class="step-title">Feedback Collected</div><p class="step-desc">Student rates the experience. AI learns and helps prevent recurring issues across campus.</p></div>
+      </div>
+    </section>
+
+    <div class="grdiv" aria-hidden="true"></div>
+
+    <!-- ROLES -->
+    <section class="section" id="roles" aria-labelledby="roles-h">
+      <div class="section-eyebrow">&#128101; Role-Based Access</div>
+      <h2 class="section-title" id="roles-h">Tailored for every<br>campus stakeholder.</h2>
+      <p class="section-sub">Three distinct, purpose-built dashboards &mdash; each designed around the specific needs of students, staff, and administrators.</p>
+      <div class="roles-grid">
+        <div class="role-card role-s reveal">
+          <div class="role-avatar ra-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+          <div class="role-eyebrow">Role 01</div>
+          <div class="role-title">Student Dashboard</div>
+          <p class="role-desc">A clean, friendly interface focused on making it easy to report issues and track their resolution in real time.</p>
+          <ul class="role-feats">
+            <li>One-click complaint submission</li>
+            <li>Live complaint status tracking</li>
+            <li>Timeline view of progress</li>
+            <li>Push notifications on updates</li>
+            <li>Post-resolution feedback form</li>
+            <li>AI assistant for quick help</li>
+          </ul>
+        </div>
+        <div class="role-card role-e reveal">
+          <div class="role-avatar ra-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+          <div class="role-eyebrow">Role 02</div>
+          <div class="role-title">Employee Dashboard</div>
+          <p class="role-desc">A productivity-focused workspace showing workload, priorities, deadlines, and performance metrics at a glance.</p>
+          <ul class="role-feats">
+            <li>My Work Today section</li>
+            <li>SLA countdown timers</li>
+            <li>Critical alert prioritization</li>
+            <li>Complaint history &amp; context</li>
+            <li>Performance analytics</li>
+            <li>Communication with students</li>
+          </ul>
+        </div>
+        <div class="role-card role-a reveal">
+          <div class="role-avatar ra-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+          <div class="role-eyebrow">Role 03</div>
+          <div class="role-title">Admin Command Center</div>
+          <p class="role-desc">A powerful operations hub giving administrators full visibility, control, and AI-driven insights across the entire campus.</p>
+          <ul class="role-feats">
+            <li>Real-time campus overview</li>
+            <li>Interactive heatmap</li>
+            <li>Department &amp; SLA management</li>
+            <li>AI-generated insights</li>
+            <li>Audit logs &amp; reporting</li>
+            <li>Employee performance tracking</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="grdiv" aria-hidden="true"></div>
+
+    <!-- AI INSIGHTS -->
+    <section class="section" id="ai-insights" aria-labelledby="ai-h">
+      <div class="ai-showcase reveal">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px">
+          <div>
+            <div class="section-eyebrow" style="margin-bottom:12px">&#10024; Artificial Intelligence</div>
+            <h2 class="section-title" style="margin-bottom:8px" id="ai-h">AI that sees patterns<br>before problems escalate.</h2>
+            <p class="section-sub" style="margin-bottom:0;max-width:500px">CampusFix AI continuously analyzes complaint data to surface actionable insights, predict recurrence, and recommend preventive actions.</p>
+          </div>
+          <button class="btn btn-primary" onclick="showToast('AI re-analysis triggered','New insights will appear in 30 seconds.')">&#10024; Generate New Analysis</button>
+        </div>
+        <div class="ai-grid" role="list">
+          <div class="ai-card reveal" role="listitem"><div class="ai-badge">&#10024; AI Insight</div><div class="ai-title">Wi-Fi Outages &mdash; CSE Block</div><p class="ai-body">Connectivity complaints increased by 38% this month, peaking on Mondays between 9&ndash;11 AM.</p><div class="ai-action">&rarr; Upgrade wireless infrastructure</div></div>
+          <div class="ai-card reveal" role="listitem"><div class="ai-badge">&#10024; AI Insight</div><div class="ai-title">Maintenance Pattern &mdash; Hostel B</div><p class="ai-body">Plumbing-related complaints recur every 3&ndash;4 weeks. Likely root cause: aging pipe infrastructure.</p><div class="ai-action">&rarr; Schedule preventive inspection</div></div>
+          <div class="ai-card reveal" role="listitem"><div class="ai-badge">&#10024; AI Insight</div><div class="ai-title">SLA Risk &mdash; IT Department</div><p class="ai-body">IT department approaching 85% capacity. 12 complaints at risk of SLA breach in the next 24 hours.</p><div class="ai-action">&rarr; Redistribute workload</div></div>
+          <div class="ai-card reveal" role="listitem"><div class="ai-badge">&#10024; AI Insight</div><div class="ai-title">Satisfaction Drop &mdash; Library</div><p class="ai-body">Student satisfaction for Library complaints dropped from 4.2&#9733; to 3.1&#9733; this semester.</p><div class="ai-action">&rarr; Review housekeeping schedule</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <div class="cta-wrap">
+      <div class="cta-box reveal" aria-labelledby="cta-h">
+        <h2 class="cta-title" id="cta-h">Ready to transform your campus?</h2>
+        <p class="cta-sub">Join forward-thinking universities already using CampusFix AI to build better campus experiences.</p>
+        <div class="cta-actions">
+          <a href="login.html" class="btn btn-primary btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M13.8 12H3"/></svg>
+            Get Started Free
+          </a>
+          <a href="dashboard.html" class="btn btn-secondary btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Watch Demo
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="site-footer">
+      <div>
+        <div class="logo" style="margin-bottom:8px">
+          <div class="logo-icon" style="width:28px;height:28px;border-radius:8px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <span class="logo-text">Campus<span>Fix AI</span></span>
+        </div>
+        <p class="footer-copy">&copy; 2026 CampusFix AI. Built for smarter campuses.</p>
+      </div>
+      <nav aria-label="Footer navigation">
+        <ul class="footer-links" role="list">
+          <li><a href="#">Privacy</a></li>
+          <li><a href="#">Terms</a></li>
+          <li><a href="#">Support</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+
+</div>
+
+<!-- AI FAB -->
+<button class="ai-fab" id="aiFab" aria-label="Open CampusFix AI Assistant" aria-expanded="false" aria-controls="aiPanel">
+  <div class="ai-pulse" aria-hidden="true"></div>
+  &#10024; CampusFix AI
+</button>
+
+<div class="ai-panel" id="aiPanel" role="dialog" aria-modal="true" aria-label="CampusFix AI Assistant">
+  <div class="ai-panel-hdr">
+    <div>
+      <div class="ai-panel-title">&#10024; CampusFix AI</div>
+      <div class="ai-panel-sub">Your campus assistant &middot; Always online</div>
+    </div>
+    <button class="ai-close" id="aiClose" aria-label="Close AI assistant">&#10005;</button>
+  </div>
+  <div class="ai-body" id="aiBody" role="log" aria-live="polite">
+    <div class="ai-msg">
+      <div class="ai-avatar" aria-hidden="true">&#10024;</div>
+      <div class="ai-bubble">Hi! I&rsquo;m your CampusFix AI assistant. How can I help you today?</div>
+    </div>
+    <div class="ai-chips">
+      <button class="ai-chip" onclick="sendAI('Where is my complaint?')">&#128205; Where is my complaint?</button>
+      <button class="ai-chip" onclick="sendAI('Report a Wi-Fi issue')">&#128246; Report a Wi-Fi issue</button>
+      <button class="ai-chip" onclick="sendAI('Show similar complaints')">&#128269; Show similar complaints</button>
+    </div>
+  </div>
+  <div class="ai-footer">
+    <input class="ai-input" id="aiInput" type="text" placeholder="Ask me anything..." aria-label="Type your message" />
+    <button class="ai-send" id="aiSend" aria-label="Send message">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+const html=document.documentElement,tBtn=document.getElementById('themeToggle'),tIcon=document.getElementById('themeIcon');
+const MOON=`<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>`;
+const SUN=`<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>`;
+let isDark=localStorage.getItem('campusfixTheme')!=='light';
+function setTheme(d){html.setAttribute('data-theme',d?'dark':'light');tIcon.innerHTML=d?MOON:SUN;localStorage.setItem('campusfixTheme',d?'dark':'light');isDark=d;}
+setTheme(isDark);
+tBtn.addEventListener('click',()=>setTheme(!isDark));
+
+const rvObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');rvObs.unobserve(e.target);}});},{threshold:0.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>rvObs.observe(el));
+
+const aiFab=document.getElementById('aiFab'),aiPanel=document.getElementById('aiPanel'),aiClose=document.getElementById('aiClose'),aiInput=document.getElementById('aiInput'),aiSend=document.getElementById('aiSend'),aiBody=document.getElementById('aiBody');
+const RESP={'where is my complaint?':'Your latest complaint <strong>CMP-10284</strong> (Wi-Fi &mdash; CSE Block) is assigned to Ravi Kumar (IT Dept). Status: &#128993; In Progress. SLA deadline: 2h 34m remaining.','report a wi-fi issue':'Sure! To report a Wi-Fi issue I need:<br>1. Your block/building name<br>2. Floor number<br>3. Description<br><br>Or <a href="report.html" style="color:var(--cyan)">use the full form &rarr;</a>','show similar complaints':'Found <strong>12 similar Wi-Fi complaints</strong> in 30 days: CSE Block (8) and Library (4). Most common: router overload during peak hours. Infrastructure upgrade recommended.',default:'I understand! I can help you check complaint status, report a new issue, or explore the dashboard. What would you like to do?'};
+function togglePanel(o){if(o){aiPanel.classList.add('open');aiFab.setAttribute('aria-expanded','true');setTimeout(()=>aiInput.focus(),100);}else{aiPanel.classList.remove('open');aiFab.setAttribute('aria-expanded','false');}}
+aiFab.addEventListener('click',()=>togglePanel(!aiPanel.classList.contains('open')));
+aiClose.addEventListener('click',()=>togglePanel(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aiPanel.classList.contains('open')){togglePanel(false);aiFab.focus();}});
+function addMsg(t,u=false){const ch=aiBody.querySelector('.ai-chips');if(ch)ch.remove();const d=document.createElement('div');d.className='ai-msg'+(u?' user-msg':'');d.innerHTML=u?`<div class="ai-avatar" style="background:var(--grad-primary)">U</div><div class="ai-bubble">${t}</div>`:`<div class="ai-avatar">&#10024;</div><div class="ai-bubble">${t}</div>`;aiBody.appendChild(d);aiBody.scrollTop=aiBody.scrollHeight;}
+function showTyping(){const e=document.createElement('div');e.className='ai-msg';e.id='typing';e.innerHTML=`<div class="ai-avatar">&#10024;</div><div class="ai-bubble"><div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;aiBody.appendChild(e);aiBody.scrollTop=aiBody.scrollHeight;}
+function rmTyping(){const e=document.getElementById('typing');if(e)e.remove();}
+function sendAI(t){if(!t.trim())return;addMsg(t,true);showTyping();const k=t.toLowerCase().replace(/[^a-z0-9? ]/g,'');const r=RESP[k]||RESP.default;setTimeout(()=>{rmTyping();addMsg(r);},900+Math.random()*700);}
+aiSend.addEventListener('click',()=>{const v=aiInput.value.trim();if(!v)return;sendAI(v);aiInput.value='';});
+aiInput.addEventListener('keydown',e=>{if(e.key==='Enter')aiSend.click();});
+
+function showToast(t,m){const w=document.getElementById('toastWrap'),el=document.createElement('div');el.className='toast';el.setAttribute('role','alert');el.innerHTML=`<div class="toast-icon ti-success">&#10003;</div><div><div class="toast-t">${t}</div><div class="toast-m">${m}</div></div>`;w.appendChild(el);setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),400);},3500);}
+setTimeout(()=>showToast('Welcome to CampusFix AI','Your smart campus companion is ready.'),1200);
+
+function countUp(el,raw,suffix){const s=Date.now(),dur=1800,isF=raw.includes('.');const n=parseFloat(raw);const step=()=>{const p=Math.min((Date.now()-s)/dur,1),e=1-Math.pow(1-p,3),v=n*e;el.textContent=isF?v.toFixed(1)+suffix:Math.floor(v).toLocaleString()+suffix;if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+const cuObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const el=e.target;countUp(el,el.dataset.target,el.dataset.suffix||'');cuObs.unobserve(el);}});},{threshold:0.5});
+document.querySelectorAll('[data-target]').forEach(el=>cuObs.observe(el));
+</script>
+</body>
+</html>
